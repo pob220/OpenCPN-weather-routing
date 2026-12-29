@@ -1,46 +1,47 @@
+; Standalone exit-code regression fixture. No payload or system changes.
 Unicode true
 RequestExecutionLevel highest
+Name "OpenCPN exit status test"
 OutFile "probe.exe"
+InstallDir "$TEMP\OpenCPN-NSIS-Test"
 !addincludedir "..\..\buildwin\NSIS_Unicode\Include"
 !addplugindir "..\..\buildwin\NSIS_Unicode\Plugins"
-!include UAC.nsh
-!macro trace point
-  GetErrorLevel $9
-  FileOpen $8 "$EXEDIR\probe.log" a
-  FileSeek $8 0 END
-  FileWrite $8 "${point} errorlevel=$9 status=$0 mode=$1 child=$2 admin=$3$\r$\n"
-  FileClose $8
-!macroend
+!include LogicLib.nsh
+
+; Exercise plugin results which cannot be produced by an elevated CI user.
+!ifdef TEST_STATUS
+  !define UAC_HDR__INC
+  !macro UAC_RunElevated
+    StrCpy $0 ${TEST_STATUS}
+    StrCpy $1 ${TEST_MODE}
+    StrCpy $2 ${TEST_EXIT}
+    StrCpy $3 ${TEST_ADMIN}
+    SetErrorLevel ${TEST_EXIT}
+  !macroend
+!endif
+!include OcpnUac.nsh
+Page directory
+Page instfiles
+
 Function .onInit
-  !insertmacro trace init
-  ${IfNot} ${UAC_IsInnerInstance}
-    !insertmacro trace outer
-  ${EndIf}
-  !insertmacro UAC_RunElevated
-  !insertmacro trace elevated
-  ${If} $0 != 0
-    Quit
-  ${EndIf}
-  ${If} $1 = 1
-    Quit
-  ${EndIf}
-  ${If} $3 = 0
-    Quit
-  ${EndIf}
-  !ifdef RESTORE
-    SetErrorLevel -1
+  !insertmacro OCPN_RunElevated
+  !ifdef TEST_STATUS
+    ${If} $0 != ${TEST_STATUS}
+    ${OrIf} $1 != ${TEST_MODE}
+    ${OrIf} $2 != ${TEST_EXIT}
+    ${OrIf} $3 != ${TEST_ADMIN}
+      SetErrorLevel 90
+      Quit
+    ${EndIf}
   !endif
-  !insertmacro trace ready
+  ${If} $0 != 0
+  ${OrIf} $1 == 1
+  ${OrIf} $3 == 0
+    Quit
+  ${EndIf}
 FunctionEnd
 Section
-  !insertmacro trace section
   !ifdef FAIL
     Abort
   !endif
 SectionEnd
-Function .onInstSuccess
-  !insertmacro trace success
-FunctionEnd
-Function .onInstFailed
-  !insertmacro trace failure
-FunctionEnd

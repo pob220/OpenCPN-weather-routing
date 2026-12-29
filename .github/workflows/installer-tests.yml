@@ -14,17 +14,4 @@ jobs:
           persist-credentials: false
       - name: Trace NSIS error levels with the bundled UAC plug-in
         working-directory: ci/upgrade
-        run: |
-          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
-          if (!(Test-Path $nsis)) { choco install nsis -y --no-progress }
-          foreach ($variant in @('baseline', 'failure', 'restore', 'restorefailure')) {
-            $flags = @('/V2')
-            if ($variant.Contains('restore')) { $flags += '/DRESTORE' }
-            if ($variant.Contains('failure')) { $flags += '/DFAIL' }
-            & $nsis @flags status.nsi
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            $p = Start-Process -FilePath .\probe.exe -ArgumentList '/S' -Wait -PassThru
-            Write-Output "$variant returned $($p.ExitCode)"
-            Get-Content probe.log
-            Move-Item probe.log "$variant.log"
-          }
+        run: ./status.ps1

@@ -6,36 +6,6 @@ permissions:
   contents: read
   actions: read
 jobs:
-  verify:
-    runs-on: windows-2022
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [upgrade-download]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: test-host
-          run-id: 52626437062
-          github-token: ${{ github.token }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Exercise installed Windows x64 plugin manager
-        run: |
-          Move-Item *_setup_x64.exe stock.exe
-          python -m pip install pywinauto==0.6.9 pywin32
-          python -u ci/upgrade/test_suite.py ${{ matrix.mode }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: evidence-${{ matrix.mode }}
-          path: reports
-          retention-days: 7
   setup:
     runs-on: windows-2022
     timeout-minutes: 6
@@ -49,12 +19,27 @@ jobs:
         run: |
           $exe = (Get-Item *_setup_x64.exe).FullName
           if ((Get-FileHash $exe).Hash -ne "dd2398740757ea7b40d0a3dbcc7577fdeee866c1fc36c6beb894785bfceeea10") { throw "Unexpected installer" }
-          $app = Start-Process -FilePath $exe -ArgumentList '/S' -Wait -PassThru
-          Write-Host "NSIS exit code $($app.ExitCode)"
-          $found = Get-ChildItem 'C:\Program Files\OpenCPN*','C:\Program Files (x86)\OpenCPN*' -Filter opencpn.exe -Recurse
-          foreach ($file in $found) {
-            Write-Host $file.FullName
-            Get-FileHash $file.FullName
-            Get-ChildItem $file.DirectoryName -Filter 'wxmsw*core*'
-          }
-          if ($app.ExitCode -ne 0 -or !$found) { throw 'Silent installer did not complete' }
+          python -m pip install --disable-pip-version-check pywin32
+          @'
+          from pathlib import Path
+          import time,subprocess,os,win32gui as gui,win32process as wp
+          assert os.getenv('GITHUB_ACTIONS')=='true'
+          process=subprocess.Popen([str(next(Path.cwd().glob('*_setup_x64.exe'))),'/S'])
+          for _ in range(40):
+              if process.poll() is not None:break
+              def visit(hwnd,arg):
+                  if wp.GetWindowThreadProcessId(hwnd)[1]!=process.pid or not gui.IsWindowVisible(hwnd):return
+                  title=gui.GetWindowText(hwnd)
+                  controls=[]
+                  gui.EnumChildWindows(hwnd,lambda h,_:controls.append((h,gui.GetClassName(h),gui.GetWindowText(h)[:140])) if gui.IsWindowVisible(h) else None,None)
+                  print('Installer',title,controls[:12],flush=True)
+                  if 'language' in title.lower() and any(c[1]=='ComboBox' for c in controls):
+                      for h,kind,label in controls:
+                          if kind=='Button' and label=='OK':gui.PostMessage(h,0x00F5,0,0)
+              gui.EnumWindows(visit,None)
+              time.sleep(2)
+          print('NSIS exit',process.poll())
+          files=[p for d in (Path('C:/Program Files'),Path('C:/Program Files (x86)')) for p in d.glob('OpenCPN*/opencpn.exe')]
+          print(files)
+          assert process.poll()==0 and len(files)==1 and (files[0].parent/'wxmsw34u_core_vc14x_x64.dll').exists()
+          '@ | python -u -

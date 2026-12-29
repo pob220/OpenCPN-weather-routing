@@ -40,7 +40,7 @@ settings=settings.replace('[PlugIns/xgrib_pi.dll]',config+'\n[PlugIns/xgrib_pi.d
 ini.write_text(settings+'\n[PlugIns/WeatherRouting]\nConfigVersion=152\nUseExperimentalChartSafety=1\n')
 def run(case):
     if (data/'startcheck.dat').exists():
-        (data/'startcheck.dat').replace(work/'previous-exit.dat')
+        (data/'startcheck.dat').replace(data/'previous-exit.dat')
     (profile/'WeatherRoutingConfiguration.xml').write_text('<OpenCPNWeatherRoutingConfiguration version="1.10" creator="test"/>')
     lat,x,y = (47.1502011427,-123.0065063722,-123.0027821592)
     if case=='land': lat,x,y = (47.16718718758,-123.0052961338,-123.0030664589)

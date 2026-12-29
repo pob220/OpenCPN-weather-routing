@@ -210,6 +210,7 @@ def update():
     wait(lambda:not gui.IsWindow(dlg) or not gui.IsWindowVisible(dlg))
     time.sleep(.8)
 def reject_import(archive):
+    before=logs().count('Incompatible Windows x64')
     dlg=options()
     click(wait(lambda:named('^Import plugin',dlg,'Button')))
     chooser=wait(lambda:named('^Select tarball file|^Open$'))
@@ -222,7 +223,8 @@ def reject_import(archive):
     popup=wait(lambda:named('^Installation complete$|^OpenCPN Plugin Import Error$'),60)
     msg=' '.join([text(popup)]+[text(h) for h in windows(popup)])[:512]
     record('manual-import',msg)
-    assert 'Incompatible Windows x64' in msg
+    assert 'OpenCPN Plugin Import Error' in msg
+    assert logs().count('Incompatible Windows x64') > before
     click(wait(lambda:named('^OK$',popup,'Button')))
     time.sleep(1)
     item=wait(lambda:named('^xGRIB$',dlg))
@@ -346,7 +348,10 @@ def exercise(new,newsha):
     start('protected')
     update()
     assert report['options-responding']
-    assert 'Incompatible Windows x64' in str(report['messages'])
+    # TaskDialogIndirect on Server 2022 exposes its title and buttons
+    # via Win32 but not the DirectUI text. Check the exact logged cause.
+    assert 'Installation error' in str(report['messages'])
+    assert 'Incompatible Windows x64' in logs()
     assert 'Installation complete' not in str(report['messages'])
     assert snapshot()==initial
     reject_import(old)

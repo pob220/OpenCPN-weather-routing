@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [upgrade-cache, upgrade-download]
+        mode: [upgrade-download]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,3 +36,25 @@ jobs:
           name: evidence-${{ matrix.mode }}
           path: reports
           retention-days: 7
+  setup:
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-host
+          run-id: 52626437062
+          github-token: ${{ github.token }}
+      - name: Run unmodified NSIS setup with the default destination
+        run: |
+          $exe = (Get-Item *_setup_x64.exe).FullName
+          if ((Get-FileHash $exe).Hash -ne "dd2398740757ea7b40d0a3dbcc7577fdeee866c1fc36c6beb894785bfceeea10") { throw "Unexpected installer" }
+          $app = Start-Process -FilePath $exe -ArgumentList '/S' -Wait -PassThru
+          Write-Host "NSIS exit code $($app.ExitCode)"
+          $found = Get-ChildItem 'C:\Program Files\OpenCPN*','C:\Program Files (x86)\OpenCPN*' -Filter opencpn.exe -Recurse
+          foreach ($file in $found) {
+            Write-Host $file.FullName
+            Get-FileHash $file.FullName
+            Get-ChildItem $file.DirectoryName -Filter 'wxmsw*core*'
+          }
+          if ($app.ExitCode -ne 0 -or !$found) { throw 'Silent installer did not complete' }

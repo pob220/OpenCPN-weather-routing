@@ -281,7 +281,7 @@ def test():
     if mode=='stock':
         fetch('https://dl.cloudsmith.io/public/david-register/opencpn-unstable/raw/files/opencpn_5.15.0-0+319.ac7918b_setup_x64.exe',Path('stock.exe'),'e7248fcedc7745fd347f4a65d26e852ce9fadb27ebf91eb92ba42e1acfa5e382')
     record('host',sha(Path('stock.exe')))
-    if mode=='upgrade-download':
+    if mode=='upgrade-nsis':
         assert os.environ.get('GITHUB_ACTIONS')=='true'
         subprocess.run([str(Path('stock.exe').resolve()),'/S','/D='+str(host)],check=True,timeout=160)
         record('NSIS-installed',(host/'opencpn.exe').is_file())

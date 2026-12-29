@@ -52,3 +52,12 @@ jobs:
       - name: Prepare wxWidgets 3.4 dependencies
         shell: cmd
         run: buildwin\win_deps_x64.bat wx34
+      - name: Build x64 test installer
+        shell: cmd
+        run: ci\windows-x64.bat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-host
+          path: build/*_setup_x64.exe
+          retention-days: 3
+          if-no-files-found: error

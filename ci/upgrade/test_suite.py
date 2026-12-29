@@ -301,6 +301,17 @@ def test():
         assert sha(dlls/dll)==digest
         record(dll,dict(url=url,archive=expected,dll=digest))
         installers.append(arc)
+    if mode=='routes':
+        import runpy
+        inputs={'US5OLMCB.000':'aac0b2bcf77f29739165caec4530ff6ce113bd803602f1b731380afb32831a1e',
+                'puget.grb':'6468b2b33316872b99100932c932f3baf58ce7937efc137e27aa974f54615bd4',
+                'sea.grb':'f125afaa7474335b6498f0de8f21cd36d22de9cbb1bdd85c5d0b2f7776f6f6e8'}
+        Path('fixtures').mkdir()
+        for name,digest in inputs.items():
+            fetch('https://raw.githubusercontent.com/pob220/OpenCPN-Chart-Aware/e702d8b547133129cc34bafdc92215a06a15ff62/qualification/fixtures/'+name,Path('fixtures')/name,digest)
+        runpy.run_path(str(root/'check_chart.py'))
+        record('result','pass')
+        return
     cycle('baseline')
     if mode!='stock':exercise(new,newsha)
     for arc in installers:cmd('import-plugin',arc)

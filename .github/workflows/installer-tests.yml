@@ -1,0 +1,38 @@
+name: Windows plugin replacement tests
+on:
+  push:
+    branches: [validate/wx34-install-tests]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [routes]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-host
+          run-id: 52626437062
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise installed Windows x64 plugin manager
+        run: |
+          Move-Item *_setup_x64.exe stock.exe
+          python -m pip install pywinauto==0.6.9 pywin32
+          python -u ci/upgrade/test_suite.py ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.mode }}
+          path: reports
+          retention-days: 7

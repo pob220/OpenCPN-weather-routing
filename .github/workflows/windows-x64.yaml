@@ -88,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [cached, download, catalogue]
+        mode: [routes-setup, lifecycle-setup, catalogue, cached, download, upgrade-cache, upgrade-download]
     steps:
       - uses: actions/checkout@v4
         with:

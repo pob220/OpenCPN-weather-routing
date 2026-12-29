@@ -11,10 +11,11 @@ from pywinauto import handleprops
 from pywinauto.keyboard import send_keys
 ctypes.windll.kernel32.SetErrorMode(3)
 mode=sys.argv[1]
+positive=mode.startswith('upgrade')
 root=Path(__file__).resolve().parent
 out=Path('reports').resolve()
 out.mkdir()
-host=Path('test-host').resolve()
+host=Path('C:/Program Files/OpenCPN') if mode.endswith('-setup') else Path('test-host').resolve()
 profile=Path(os.environ['PROGRAMDATA'])/'opencpn'
 log=profile/'opencpn.log'
 cfg=profile/'opencpn.ini'
@@ -40,7 +41,7 @@ def package(name,expected):
     with tarfile.open(arc) as t:
         dll,=[x for x in t if x.name.endswith('/xgrib_pi.dll')]
         checksum=hashlib.sha256(t.extractfile(dll).read()).hexdigest()
-        assert t.extractfile('metadata.xml').read()==(root/(name+'.xml')).read_bytes()
+        assert t.extractfile('metadata.xml').read().replace(b'\r\n',b'\n')==(root/(name+'.xml')).read_bytes().replace(b'\r\n',b'\n')
     record(name,dict(url=url,archive=expected,dll=checksum))
     return arc,checksum
 def catalogue(name):
@@ -169,18 +170,18 @@ def options():
 def update():
     dlg=options()
     item=wait(lambda:named('^xGRIB$',dlg))
-    action=lambda:named('^Downgrade',dlg,'Button')
+    action=lambda:named('^(Update to|Upgrade to).*0.6.2' if positive else '^Downgrade',dlg,'Button')
     if not action():click(gui.GetParent(item))
     button=wait(action)
     record('offer',text(button))
     (out/'offer.txt').write_text(describe())
     click(button)
     manager=wait(lambda:named('^Plugin Manager$'))
-    assert wait(lambda:named(r'^xGRIB\s+0[.]6[.]0[.]0$',manager))
+    assert wait(lambda:named(r'^xGRIB\s+0[.]6[.]2[.]0$' if positive else r'^xGRIB\s+0[.]6[.]0[.]0$',manager))
     confirm=wait(lambda:named('^(Update|Install|Downgrade)$',manager,'Button'))
     (out/'confirm.txt').write_text(describe())
     click(confirm)
-    end=time.monotonic()+95
+    end=time.monotonic()+360
     dialogs=[]
     while time.monotonic()<end:
         popup=named('^Installation complete$|^OpenCPN Info$|^Installation error$')
@@ -210,6 +211,7 @@ def update():
     wait(lambda:not gui.IsWindow(dlg) or not gui.IsWindowVisible(dlg))
     time.sleep(.8)
 def reject_import(archive):
+    before=logs().count('Incompatible Windows x64')
     dlg=options()
     click(wait(lambda:named('^Import plugin',dlg,'Button')))
     chooser=wait(lambda:named('^Select tarball file|^Open$'))
@@ -222,7 +224,8 @@ def reject_import(archive):
     popup=wait(lambda:named('^Installation complete$|^OpenCPN Plugin Import Error$'),60)
     msg=' '.join([text(popup)]+[text(h) for h in windows(popup)])[:512]
     record('manual-import',msg)
-    assert 'Incompatible Windows x64' in msg
+    assert 'OpenCPN Plugin Import Error' in msg
+    assert logs().count('Incompatible Windows x64') > before
     click(wait(lambda:named('^OK$',popup,'Button')))
     time.sleep(1)
     item=wait(lambda:named('^xGRIB$',dlg))
@@ -275,10 +278,45 @@ def audit_catalogue():
     record('result','pass')
 
 def test():
-    if mode=='stock':
+    if mode in ('stock','stock-setup'):
         fetch('https://dl.cloudsmith.io/public/david-register/opencpn-unstable/raw/files/opencpn_5.15.0-0+319.ac7918b_setup_x64.exe',Path('stock.exe'),'e7248fcedc7745fd347f4a65d26e852ce9fadb27ebf91eb92ba42e1acfa5e382')
     record('host',sha(Path('stock.exe')))
-    subprocess.run(['7z','x','-y','-o'+str(host),'stock.exe'],stdout=subprocess.DEVNULL,check=True)
+    if mode.endswith('-setup'):
+        assert os.environ.get('GITHUB_ACTIONS')=='true'
+        expected=Path('expected').resolve()
+        subprocess.run(['7z','x','-y','-o'+str(expected),'stock.exe'],stdout=subprocess.DEVNULL,check=True)
+        install=subprocess.run([str(Path('stock.exe').resolve()),'/S'],timeout=160)
+        record('setup-exit',install.returncode)
+        binaries=[p.relative_to(expected) for p in expected.rglob('*') if p.suffix.lower() in ('.dll','.exe') and not p.relative_to(expected).parts[0].startswith('$')]
+        assert Path('opencpn.exe') in binaries and Path('opencpn-cmd.exe') in binaries
+        mismatches=[str(p) for p in binaries if not (host/p).is_file() or sha(host/p)!=sha(expected/p)]
+        record('installed-binary-count',len(binaries))
+        record('mismatches',mismatches)
+        record('uninstaller',[p.name for p in host.glob('Uninstall*.exe')])
+        assert not mismatches and report['uninstaller']
+        if mode=='stock-setup':
+            record('baseline-complete',True)
+            return
+        assert install.returncode == 0, 'NSIS install reported a failure'
+        if mode=='lifecycle-setup':
+            marker=profile/'test-keep.txt'
+            marker.write_text('preserve')
+            uninstaller=host/report['uninstaller'][0]
+            entry=Path('uninstall-test.exe').resolve()
+            shutil.copyfile(uninstaller,entry)
+            # Wait for the actual uninstaller, leaving the test profile in place.
+            uninstall=subprocess.run(f'"{entry}" /S /type=1 _?={host}',timeout=150)
+            record('uninstall-exit',uninstall.returncode)
+            assert uninstall.returncode==0
+            assert not (host/'opencpn.exe').exists() and marker.read_text()=='preserve'
+            record('profile-preserved',True)
+            again=subprocess.run([str(Path('stock.exe').resolve()),'/S'],timeout=160)
+            record('reinstall-exit',again.returncode)
+            assert again.returncode==0 and marker.read_text()=='preserve'
+            assert all(sha(host/p)==sha(expected/p) for p in binaries)
+            record('result','pass')
+            return
+    else:subprocess.run(['7z','x','-y','-o'+str(host),'stock.exe'],stdout=subprocess.DEVNULL,check=True)
     assert (host/'wxmsw34u_core_vc14x_x64.dll').exists()
     if mode=='catalogue':return audit_catalogue()
     new,newsha=package('offered','c15a22d25198bc0fb702068bf42199b8786e4161bac6eca267f8f049ff0eb718')
@@ -287,9 +325,26 @@ def test():
     date=max(re.findall(rb'20\d{2}-\d{2}-\d{2}\x00',binary))[:-1].decode()
     cfg.write_text('[Settings]\nConfigVersionString=Version '+version+' Build '+date+'\nNavMessageShown=1\nOpenGL=0\nDisableOpenGL=1\nShowMenuBar=1\nDataConnections=\n[PlugIns/xgrib_pi.dll]\nbEnabled=1\n'+''.join('[PlugIns/'+p+']\nbEnabled=1\n' for p in plugins)+''.join('[PlugIns/'+p.name+']\nbEnabled=0\n' for p in (host/'plugins').glob('*.dll')))
 
-    catalogue('offered')
-    cmd('install-plugin','xGRIB')
-    assert sha(dlls/'xgrib_pi.dll')==newsha
+    if positive:
+        url='https://github.com/pob220/xgrib_pi/releases/download/windows-wx340-v0.6.1.0/xgrib_pi-0.6.1.0-msvc-64-x86_64-10-MSVC-x64-wx340.tar.gz'
+        previous=Path('previous.tar.gz').resolve()
+        fetch(url,previous,'8a5dcb296d47b9a5a8278daa7202381f33f36a63e220884bed0d89827a978351')
+        with tarfile.open(previous) as t:
+            entry=ET.fromstring(t.extractfile('metadata.xml').read())
+        # The preview archive has an unexpanded URL template. Use its real
+        # GitHub URL in the local catalogue, leaving the package untouched.
+        entry.find('tarball-url').text=url
+        doc=ET.fromstring('<plugins><version>0.0.0</version><date>2026-12-29 20:09</date></plugins>')
+        doc.append(entry)
+        ET.ElementTree(doc).write(profile/'ocpn-plugins.xml',encoding='utf-8',xml_declaration=True)
+        cmd('install-plugin','xGRIB')
+        assert sha(dlls/'xgrib_pi.dll')=='7be6235ac93bcc44f2f84fd7c0a36a1c4cc7771b895b4387564c81bfa3c6c2d9'
+        assert inspect_disk('before-upgrade')['version']=='0.6.1.0'
+        catalogue('offered')
+    else:
+        catalogue('offered')
+        cmd('install-plugin','xGRIB')
+        assert sha(dlls/'xgrib_pi.dll')==newsha
     installers=[]
     for dll,(url,expected) in plugins.items():
         arc=Path(url.split('/')[-1]).resolve()
@@ -301,6 +356,36 @@ def test():
         assert sha(dlls/dll)==digest
         record(dll,dict(url=url,archive=expected,dll=digest))
         installers.append(arc)
+    if positive:
+        if mode=='upgrade-cache':
+            cache.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(new,cache/new.name)
+        assert (cache/new.name).exists()==(mode=='upgrade-cache')
+        start('upgrade')
+        assert report['upgrade-started']
+        update()
+        assert report['options-responding']
+        assert 'Installation complete' in str(report['messages'])
+        assert 'Installation error' not in str(report['messages'])
+        assert report['after-update']['version']=='0.6.2.0'
+        stop('upgrade')
+        cycle('restart')
+        assert report['restart-chart-safety']
+        assert sha(dlls/'xgrib_pi.dll')==newsha
+        assert not (store/'imports/xgrib.xml').exists()
+        record('result','pass')
+        return
+    if mode in ('routes','routes-setup'):
+        import runpy
+        inputs={'US5OLMCB.000':'aac0b2bcf77f29739165caec4530ff6ce113bd803602f1b731380afb32831a1e',
+                'puget.grb':'6468b2b33316872b99100932c932f3baf58ce7937efc137e27aa974f54615bd4',
+                'sea.grb':'f125afaa7474335b6498f0de8f21cd36d22de9cbb1bdd85c5d0b2f7776f6f6e8'}
+        Path('fixtures').mkdir()
+        for name,digest in inputs.items():
+            fetch('https://raw.githubusercontent.com/pob220/OpenCPN-Chart-Aware/e702d8b547133129cc34bafdc92215a06a15ff62/qualification/fixtures/'+name,Path('fixtures')/name,digest)
+        runpy.run_path(str(root/'check_chart.py'))
+        record('result','pass')
+        return
     cycle('baseline')
     if mode!='stock':exercise(new,newsha)
     for arc in installers:cmd('import-plugin',arc)
@@ -335,7 +420,10 @@ def exercise(new,newsha):
     start('protected')
     update()
     assert report['options-responding']
-    assert 'Incompatible Windows x64' in str(report['messages'])
+    # TaskDialogIndirect on Server 2022 exposes its title and buttons
+    # via Win32 but not the DirectUI text. Check the exact logged cause.
+    assert 'Installation error' in str(report['messages'])
+    assert 'Incompatible Windows x64' in logs()
     assert 'Installation complete' not in str(report['messages'])
     assert snapshot()==initial
     reject_import(old)

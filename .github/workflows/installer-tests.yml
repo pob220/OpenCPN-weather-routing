@@ -12,6 +12,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Trace NSIS error levels with the bundled UAC plug-in
-        working-directory: ci/upgrade
-        run: ./status.ps1
+      - name: Ensure NSIS is available
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+      - name: Check NSIS exit codes
+        shell: pwsh
+        run: ./test/nsis/test_exit_status.ps1

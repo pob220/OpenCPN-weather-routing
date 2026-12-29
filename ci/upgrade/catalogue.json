@@ -1,0 +1,254 @@
+[
+  {
+    "name": "AutoTrackRaymarine",
+    "version": "2.3.12.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/autotrackraymarine-prod/raw/names/AutoTrackRaymarine_pi-2.3.12.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/2.3.12.0+2342.4ec880d/AutoTrackRaymarine_pi-2.3.12.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "1a6b54fe1f50d69553c7cb4537cc6d2423bc4190c42d27fcb9d3d8a7dbc26a08"
+  },
+  {
+    "name": "CanadianTides",
+    "version": "v1.0.1",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/canadiantides-prod/raw/names/CanadianTides-v1.0.1-msvc-64-10-tarball/versions/v1.0.1/CanadianTides-v1.0.1_msvc-64-10-x86.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "8eb17d3892f672de6dfe0bca2ec984d87efced701feedb9165092292292b5f91"
+  },
+  {
+    "name": "DashboardSK",
+    "version": "v0.5.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/nohal/dashboardsk_pi-stable/raw/names/DashboardSK-v0.5.0-msvc-64-10-tarball/versions/v0.5.0/DashboardSK-v0.5.0_msvc-64-10-x86_64.tar.gz",
+    "runtime": "3.4",
+    "sha256": "ed1624e6fca1a5810ac0d57d6501bd048d133f00ad152687dbb644cbda5ccef2"
+  },
+  {
+    "name": "Engine_Dashboard",
+    "version": "v2.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/steven-adler/engineplugin-prod/raw/names/Engine_Dashboard-v2.0-msvc-64-10-tarball/versions/v2.0/Engine_Dashboard-v2.0_msvc-64-10-x86.tar.gz",
+    "runtime": "3.2",
+    "sha256": "652f4f83f820c59479767743bf1d1cdd055d20ce8834ce6e46e4c19ffc691aa8"
+  },
+  {
+    "name": "Logbook",
+    "version": "v1.5.11.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/logbookkonni-prod/raw/names/Logbook-v1.5.11.0-msvc-64-10-tarball/versions/v1.5.11.0/Logbook-v1.5.11.0_msvc-64-10-x86.tar.gz",
+    "runtime": "3.4",
+    "sha256": "1a4e64b35791aa7039220e207da5712e9d1d654438e7fac400a9a74750a7f0f2"
+  },
+  {
+    "name": "Media_Player",
+    "version": "2.0+17.ebb1fdf",
+    "tarball-url": "https://dl.cloudsmith.io/public/steven-adler/fusionmedia-beta/raw/names/Media_Player-2.0-msvc-64-10-tarball/versions/2.0+17.ebb1fdf/Media_Player-2.0+17.ebb1fdf_msvc-64-10-x86.tar.gz",
+    "runtime": "3.2",
+    "sha256": "2f43c6892f36a5eed7994789ebef5ad478344e5818f4650277dad85de29aa2a9"
+  },
+  {
+    "name": "NSK",
+    "version": "v0.5.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/nohal/nsk_pi-stable/raw/names/NSK-v0.5.0-msvc-64-10-tarball/versions/v0.5.0/NSK-v0.5.0_msvc-64-10-x86_64.tar.gz",
+    "runtime": "3.4",
+    "sha256": "0273bfa5927209d3c0e13743d588c47a5341d3f8d19a0fa7b2ef2a5febfd6b12"
+  },
+  {
+    "name": "ObjSearch",
+    "version": "v0.31.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/nohal/objsearch_pi-stable/raw/names/ObjSearch-v0.31.0-msvc-64-10-tarball/versions/v0.31.0/ObjSearch-v0.31.0_msvc-64-10-x86_64.tar.gz",
+    "runtime": "3.4",
+    "sha256": "7122cbff7fe81de00623f669f595b608818093712b0e531731ff22336240a158"
+  },
+  {
+    "name": "UKTides",
+    "version": "2.7.2+601.86502fd",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/uktides-alpha/raw/names/UKTides-2.7-msvc-64-10-tarball/versions/2.7.2+601.86502fd/UKTides-2.7.2+601.86502fd_msvc-64-10-x86.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "2579e097243dda67bb28c890c6a866ffaee53e0056cc9ddf9526243a6f2394bc"
+  },
+  {
+    "name": "UKTides",
+    "version": "v2.8.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/uktides-prod/raw/names/UKTides-v2.8.0-msvc-64-10-tarball/versions/v2.8.0/UKTides-v2.8.0_msvc-64-10-x86.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "e99092e31e876264ba9907c7aff9a8291456ffbe6e1e2432216a0295e1728fa5"
+  },
+  {
+    "name": "VDR",
+    "version": "v1.4.04.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/vdr-prod/raw/names/VDR-v1.4.04.0-msvc-64-10-tarball/versions/v1.4.04.0/VDR-v1.4.04.0_msvc-64-10-x86.tar.gz",
+    "runtime": "3.4",
+    "sha256": "4018dcb5a62fcc330bf7e0ae447bd70d0959587554c109211be40f1e77134563"
+  },
+  {
+    "name": "Admiralty Tide Tables Calculation",
+    "version": "0.2.2.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/admiralty-tide-prod/raw/names/admiralty_tide_tables_pi-0.2.2.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/0.2.2.0+898.3bf0a38/admiralty_tide_tables_pi-0.2.2.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "4632437dfc172a1f59fb11344ec10d464654debd8cc80e21f0bc63f409439dbd"
+  },
+  {
+    "name": "AIS Radar view",
+    "version": "1.4.28.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/aisradar-prod/raw/names/aisradar_pi-1.4.28.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/1.4.28.0+2561.08c3b51/aisradar_pi-1.4.28.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "d3dcbcd13d5ca61e37728d768e3d96f0e853aa035132714c9876df3f150246ba"
+  },
+  {
+    "name": "Autopilot Route",
+    "version": "0.4.49.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/autopilot-route-prod/raw/names/autopilot_route_pi-0.4.49.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/0.4.49.0+2464.544360c/autopilot_route_pi-0.4.49.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "55670443234f99e54290aa22353d0b5fbd67abd5a10754a044dbb0f24ebb6808"
+  },
+  {
+    "name": "ChartScale",
+    "version": "0.3.17.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/chartscale-prod/raw/names/chartscale_pi-0.3.17.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/0.3.17.0+386.abfddb9/chartscale_pi-0.3.17.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "aa6ce2895a4be64bb2edf5de731174e9ab7800c5df650d0672cf7762cee45e15"
+  },
+  {
+    "name": "Climatology",
+    "version": "2.0.5.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/climatology-prod/raw/names/climatology_pi-2.0.5.0-msvc-64-x86_64-10-MSVC-x64-tarball/versions/2.0.5.0+5171.dc8bd15/climatology_pi-2.0.5.0-msvc-64-10-x86_64-wx334.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "8c38632329fbaf81937447e2944a9efec0c702671c5a5edf578e2a52d0dbd106"
+  },
+  {
+    "name": "DashboardTactics",
+    "version": "1.7.70.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/dashboardtactics-prod/raw/names/dashboard_tactics_pi-1.7.70.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/1.7.70.0+1823.0132681/dashboard_tactics_pi-1.7.70.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "00d5efb495ad0cc295e41955d8961dabc5d8c6b679866cfa90571935c03e58f1"
+  },
+  {
+    "name": "Deviation",
+    "version": "0.1.83.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/deviation-prod/raw/names/deviation_pi-0.1.83.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/0.1.83.0+1494.0190c85/deviation_pi-0.1.83.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "923c52c7d2d453bee25f15788008c89d3f7f5dad5a7401abb157250f7a5caedf"
+  },
+  {
+    "name": "FindIt",
+    "version": "1.3.60.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/findit-prod/raw/names/findit_pi-1.3.60.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/1.3.60.0+1978.27471e2/findit_pi-1.3.60.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "c76801137ad58119491c559900249fa3798a5448a75a44d11cedfaec894263bf"
+  },
+  {
+    "name": "frcurrents",
+    "version": "v2.1.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/frcurrents-prod/raw/names/frcurrents-v2.1.0-msvc-64-10-tarball/versions/v2.1.0/frcurrents-v2.1.0_msvc-64-10-x86.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "d72f8b65caea42905156cb34d5b80b7a963f3b9cd7811fa43be906125f3feee7"
+  },
+  {
+    "name": "GPS Odometer",
+    "version": "0.8.23.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/gps-odometer-prod/raw/names/gpsodometer_pi-0.8.23.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/0.8.23.0+770.6728253/gpsodometer_pi-0.8.23.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "cd2b484e3c40785e06833e13a5f3e86c30de869fe07b7dc51547f2a985f2f22f"
+  },
+  {
+    "name": "NmeaConverter_pi",
+    "version": "1.5.3.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/nmeaconverter-prod/raw/names/nmeaconverter_pi-1.5.3.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/1.5.3.0+1212.a61edac/nmeaconverter_pi-1.5.3.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "97ef60aa256fb4a107b0da991fc4b9099a95707604f1b0e5cdf0039f6cecac23"
+  },
+  {
+    "name": "otcurrent",
+    "version": "v4.7.2",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/otcurrent-prod/raw/names/otcurrent-v4.7.2-msvc-64-10-tarball/versions/v4.7.2/otcurrent-v4.7.2_msvc-64-10-x86.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "9c8fc068a2e7c20f309f2abf85858f1b70543d89a68aa329a5668aa641e8dc6f"
+  },
+  {
+    "name": "photolayer",
+    "version": "v4.6.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/photolayer-prod/raw/names/photolayer-v4.6.0-msvc-64-10-tarball/versions/v4.6.0/photolayer-v4.6.0_msvc-64-10-x86.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "eaf509c38dac0107ee768da7d0d888df3f31a70ace78fe30f36a170dc61d1a27"
+  },
+  {
+    "name": "photolayer",
+    "version": "v4.8.1",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/photolayer-prod/raw/names/photolayer-v4.8.1-msvc-64-10-tarball/versions/v4.8.1/photolayer-v4.8.1_msvc-64-10-x86.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "43ceef3e37deed7598c03929366c2d7a2f0b9968e293e1097733978f8e73d85f"
+  },
+  {
+    "name": "Plots",
+    "version": "2.3.20.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/plots-prod/raw/names/plots_pi-2.3.20.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/2.3.20.0+1787.d351a89/plots_pi-2.3.20.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "955946b6171dfee2aa31e38671319abea988e71bfb532a02b510b682ea428306"
+  },
+  {
+    "name": "Polar",
+    "version": "1.2.43.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/polar-prod/raw/names/polar_pi-1.2.43.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/1.2.43.0+2419.bc621e8/polar_pi-1.2.43.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "5290a4937409a6ba115704cd72725189fceb969b04c29df4c32ff148d28d1129"
+  },
+  {
+    "name": "pypilot",
+    "version": "0.53.7.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/pypilot-prod/raw/names/pypilot_pi-0.53.7.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/0.53.7.0+3226.01e334a/pypilot_pi-0.53.7.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "3216f13da3077cdb138a41d1af25ed20541bcc29338d4eecaa656a8b64cc9ead"
+  },
+  {
+    "name": "Raymarine autopilot",
+    "version": "2.5.11.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/raymarine-autopilot-prod/raw/names/raymarine_autopilot_pi-2.5.11.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/2.5.11.0+1812.f22bd0c/raymarine_autopilot_pi-2.5.11.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "62dfa3f4914cf9f14787349a4419f04433ccec403b216a3306a9ebd4716f15ff"
+  },
+  {
+    "name": "StatusBar",
+    "version": "1.1.18.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/statusbar-prod/raw/names/statusbar_pi-1.1.18.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/1.1.18.0+2224.fcb51f2/statusbar_pi-1.1.18.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "73c3d9843e2b12c07a857d756da3b65ab919ac5a09cfd14b3508ea74e64282a0"
+  },
+  {
+    "name": "Tactics",
+    "version": "1.0.107.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/tactics-prod/raw/names/tactics_pi-1.0.107.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/1.0.107.0+2996.f969fda/tactics_pi-1.0.107.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "f20fe4f7bf56ed9dd47414e828ffde2a2046f74a72869129b3155e3799f3495c"
+  },
+  {
+    "name": "Testplugin",
+    "version": "1.0.377.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/testplugin-prod/raw/names/testplugin_pi-1.0.377.0-msvc-x86_64-wx34-10.0.20348-tarball/versions/v1.0.377.0/testplugin_pi-1.0.377.0-msvc-x86_64-wx34-10.0.20348.tar.gz",
+    "runtime": "3.4",
+    "sha256": "17a0b6bb01ea06582e541cb1ace60954015bba324056583d83c783efca6a2abc"
+  },
+  {
+    "name": "Watchdog",
+    "version": "2.6.1.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/watchdog-prod/raw/names/watchdog_pi-2.6.1.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/2.6.1.0+7090.58dd6a4/watchdog_pi-2.6.1.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "0277df56c710261df068bb9440a811d3a904b4ef561b29540733e61eaf488d8b"
+  },
+  {
+    "name": "WeatherRouting",
+    "version": "1.52.4",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/weather-routing-prod/raw/names/weather_routing_pi-1.52.4-msvc-64-10-x86_64-tarball/versions/1.52.4+22942.4f05004/weather_routing_pi-1.52.4-msvc-64-x86_64-10.0-MSVC-x64-wx334.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "289c5ed072753130c92d724ad43c220881b4e89894e985e995a790ee2442a2e5"
+  },
+  {
+    "name": "WeatherFax",
+    "version": "1.11.1.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/opencpn/weatherfax-prod/raw/names/weatherfax_pi-1.11.1.0-msvc-x86_64-wx34-10.0.20348-MSVC-tarball/versions/1.11.1.0+7633.5d68d4d/weatherfax_pi-1.11.1.0-msvc-x86_64-wx34-10.0.20348-MSVC.tar.gz",
+    "runtime": "3.4",
+    "sha256": "f35256b16426dd7dc4c5cccf7b819d27d91b6da5f30255b4cc78aad2d904371c"
+  },
+  {
+    "name": "xGRIB",
+    "version": "0.6.0.0",
+    "tarball-url": "https://dl.cloudsmith.io/public/pob220/xgrib-prod/raw/names/xgrib_pi-0.6.0.0-msvc-64-10-x86_64-tarball/versions/0.6.0.0+231.dd1d7a2/xgrib_pi-0.6.0.0-msvc-64-x86_64-10-MSVC-x64.tar.gz",
+    "runtime": "3.3.4",
+    "sha256": "c042ac58aba47b04a41c6ff2bd19ed404faeaab67889c49f4c3ce76d162f8695"
+  }
+]

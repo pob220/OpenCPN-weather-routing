@@ -49,9 +49,6 @@ jobs:
             !cache/vcpkg/packages
           key: win-x64-deps-${{ hashFiles('buildwin/win_deps_x64.bat') }}
 
-      - name: Prepare wxWidgets 3.4 dependencies
-        shell: cmd
-        run: buildwin\win_deps_x64.bat wx34
       - name: Build x64 test installer
         shell: cmd
         run: ci\windows-x64.bat
@@ -61,3 +58,55 @@ jobs:
           path: build/*_setup_x64.exe
           retention-days: 3
           if-no-files-found: error
+      - name: Check Windows chart-safety exports used by Weather Routing
+        shell: pwsh
+        run: |
+          $symbols = dumpbin /nologo /exports "build/$env:CONFIGURATION/opencpn.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($name in @(
+            'RegisterSegmentSafetyTileCache', 'GetSegmentSafetyChartIdentity',
+            'CheckSegmentSafety', 'PrewarmSegmentSafetyRawTiles',
+            'PrewarmSegmentSafetyHazardSnapshot', 'ServicePendingSegmentSafetyRequests',
+            'ReleaseSegmentSafetyRouteMaskPins'
+          )) {
+            if (!($symbols -match "\sPlugIn_$name(\s|$)")) {
+              throw "Missing chart-safety export PlugIn_$name"
+            }
+          }
+
+      - name: Run plugin installer regression tests
+        shell: pwsh
+        run: |
+          cmake --install build --config Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cd build/test/Release
+          ./tests.exe --gtest_filter=PluginInstall.*
+  verify:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [cached, download, catalogue]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-host
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise installed Windows x64 plugin manager
+        run: |
+          Move-Item *_setup_x64.exe stock.exe
+          python -m pip install pywinauto==0.6.9 pywin32
+          python -u ci/upgrade/test_suite.py ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.mode }}
+          path: reports
+          retention-days: 7

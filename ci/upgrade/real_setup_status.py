@@ -86,8 +86,33 @@ def blocked():
         code = subprocess.run([str(setup), '/S'], timeout=150).returncode
     finally:
         handle.Close()
+    print('After setup', len(list(host.iterdir())), 'files in target', list(host.parent.glob('OpenCPN*/opencpn.exe')))
     print('Setup with locked DLL returned', code, 'marker intact', target.read_bytes() == marker)
     assert code == 2 and target.read_bytes() == marker
 
 
-{'cancel': cancel, 'blocked': blocked}[sys.argv[1]]()
+def probe():
+    source = Path('locked-test.nsi')
+    source.write_text(r'''Unicode true
+RequestExecutionLevel highest
+Name "Write error test"
+OutFile "probe.exe"
+Section
+  SetOutPath "$EXEDIR"
+  ClearErrors
+  File /oname=probe.txt "locked-test.nsi"
+  IfErrors 0 +2
+    Abort
+SectionEnd
+''')
+    subprocess.run([os.environ['ProgramFiles(x86)']+'/NSIS/makensis.exe','/V2',str(source)], check=True)
+    Path('probe.txt').write_text('placeholder')
+    handle = win32file.CreateFile('probe.txt',wc.GENERIC_READ,wc.FILE_SHARE_READ,None,wc.OPEN_EXISTING,0,None)
+    try:
+        code = subprocess.run([str(Path('probe.exe').resolve()), '/S'], timeout=30).returncode
+    finally:
+        handle.Close()
+    print('Probe with locked file and IfErrors returned',code)
+    assert code==2
+
+{'cancel': cancel, 'blocked': blocked, 'probe': probe}[sys.argv[1]]()

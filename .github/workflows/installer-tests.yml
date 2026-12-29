@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [cancel, blocked]
+        scenario: [probe, blocked]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,5 +27,6 @@ jobs:
           python-version: '3.12'
       - name: Check real setup status
         run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
           python -m pip install pywin32
           python -u ci/upgrade/real_setup_status.py ${{ matrix.scenario }}

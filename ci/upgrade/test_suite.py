@@ -15,7 +15,7 @@ positive=mode.startswith('upgrade')
 root=Path(__file__).resolve().parent
 out=Path('reports').resolve()
 out.mkdir()
-host=Path('test-host').resolve()
+host=Path('C:/Program Files/OpenCPN') if mode.endswith('-setup') else Path('test-host').resolve()
 profile=Path(os.environ['PROGRAMDATA'])/'opencpn'
 log=profile/'opencpn.log'
 cfg=profile/'opencpn.ini'
@@ -278,13 +278,26 @@ def audit_catalogue():
     record('result','pass')
 
 def test():
-    if mode=='stock':
+    if mode in ('stock','stock-setup'):
         fetch('https://dl.cloudsmith.io/public/david-register/opencpn-unstable/raw/files/opencpn_5.15.0-0+319.ac7918b_setup_x64.exe',Path('stock.exe'),'e7248fcedc7745fd347f4a65d26e852ce9fadb27ebf91eb92ba42e1acfa5e382')
     record('host',sha(Path('stock.exe')))
-    if mode=='upgrade-nsis':
+    if mode.endswith('-setup'):
         assert os.environ.get('GITHUB_ACTIONS')=='true'
-        subprocess.run([str(Path('stock.exe').resolve()),'/S','/D='+str(host)],check=True,timeout=160)
-        record('NSIS-installed',(host/'opencpn.exe').is_file())
+        expected=Path('expected').resolve()
+        subprocess.run(['7z','x','-y','-o'+str(expected),'stock.exe'],stdout=subprocess.DEVNULL,check=True)
+        install=subprocess.run([str(Path('stock.exe').resolve()),'/S'],timeout=160)
+        record('setup-exit',install.returncode)
+        binaries=[p.relative_to(expected) for p in expected.rglob('*') if p.suffix.lower() in ('.dll','.exe') and not p.relative_to(expected).parts[0].startswith('$')]
+        assert Path('opencpn.exe') in binaries and Path('opencpn-cmd.exe') in binaries
+        mismatches=[str(p) for p in binaries if not (host/p).is_file() or sha(host/p)!=sha(expected/p)]
+        record('installed-binary-count',len(binaries))
+        record('mismatches',mismatches)
+        record('uninstaller',[p.name for p in host.glob('Uninstall*.exe')])
+        assert not mismatches and report['uninstaller']
+        if mode=='stock-setup':
+            record('baseline-complete',True)
+            return
+        # Keep this disposable test's writable fixtures outside Program Files.
     else:subprocess.run(['7z','x','-y','-o'+str(host),'stock.exe'],stdout=subprocess.DEVNULL,check=True)
     assert (host/'wxmsw34u_core_vc14x_x64.dll').exists()
     if mode=='catalogue':return audit_catalogue()
@@ -344,7 +357,7 @@ def test():
         assert not (store/'imports/xgrib.xml').exists()
         record('result','pass')
         return
-    if mode=='routes':
+    if mode in ('routes','routes-setup'):
         import runpy
         inputs={'US5OLMCB.000':'aac0b2bcf77f29739165caec4530ff6ce113bd803602f1b731380afb32831a1e',
                 'puget.grb':'6468b2b33316872b99100932c932f3baf58ce7937efc137e27aa974f54615bd4',

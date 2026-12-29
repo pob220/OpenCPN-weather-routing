@@ -4,13 +4,13 @@ import json, os, re, shutil, subprocess, time
 from pathlib import Path
 
 assert os.environ.get('GITHUB_ACTIONS')=='true'
-app=Path('test-host').resolve()
-base=str(app)
-work=app/'accept'
+app=Path('C:/Program Files/OpenCPN') if Path('C:/Program Files/OpenCPN/opencpn.exe').exists() else Path('test-host').resolve()
+base=str(Path.cwd())
+work=Path.cwd()/'accept'
 work.mkdir()
 profile=work/'profile'
 profile.mkdir()
-charts=app/'charts'
+charts=Path.cwd()/'charts'
 charts.mkdir()
 data=Path(os.environ['PROGRAMDATA'])/'opencpn'
 ini=data/'opencpn.ini'

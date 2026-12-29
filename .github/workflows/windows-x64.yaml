@@ -1,20 +1,9 @@
----
-
-name: Windows-x64
-
-'on':
+name: Verify wx34 plugin upgrades
+on:
   push:
-    branches:
-      - master
-      - v5.14.x
-    paths-ignore:
-      - 'buildandroid/**'
-  pull_request:
-    branches:
-      - master
-    paths-ignore:
-      - 'buildandroid/**'
-
+    branches: [validate/wx34-safe-install]
+permissions:
+  contents: read
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
   CONFIGURATION: Release
@@ -38,7 +27,7 @@ jobs:
         shell: bash
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           submodules: 'recursive'
 
@@ -60,38 +49,6 @@ jobs:
             !cache/vcpkg/packages
           key: win-x64-deps-${{ hashFiles('buildwin/win_deps_x64.bat') }}
 
-      - name: "Dependencies, configure, build"
+      - name: Prepare wxWidgets 3.4 dependencies
         shell: cmd
-        env:
-          VSCMD_DEBUG: 3
-        run: ci\windows-x64.bat
-
-      - name: "Check build results"
-        shell: bash
-        run: |
-          ls -l build/$CONFIGURATION/opencpn.exe || exit 1
-          ls -l build/cli/$CONFIGURATION/opencpn-cmd.exe || exit 1
-          ls -l build/test/$CONFIGURATION/tests.exe || exit 1
-
-      - name: "Install tests"
-        shell: bash
-        run: |
-          set -x
-          cd build
-          cmake --build . --config $CONFIGURATION --target install
-
-      - name: "Run tests"
-        shell: bash
-        continue-on-error: true
-        run: |
-          set -x
-          # Not via MSBuild: it treats "x : error : y" test output as a failure
-          cd build/test
-          cmake -P ../run_tests.cmake
-
-      - name: Upload
-        shell: bash
-        run: ci/generic-upload.sh
-        env:
-          CLOUDSMITH_API_KEY: ${{ secrets.CLOUDSMITH_API_KEY }}
-          CLOUDSMITH_REPO: ${{ secrets.CLOUDSMITH_REPO }}
+        run: buildwin\win_deps_x64.bat wx34

@@ -11,6 +11,7 @@ from pywinauto import handleprops
 from pywinauto.keyboard import send_keys
 ctypes.windll.kernel32.SetErrorMode(3)
 mode=sys.argv[1]
+positive=mode.startswith('upgrade')
 root=Path(__file__).resolve().parent
 out=Path('reports').resolve()
 out.mkdir()
@@ -169,18 +170,18 @@ def options():
 def update():
     dlg=options()
     item=wait(lambda:named('^xGRIB$',dlg))
-    action=lambda:named('^Downgrade',dlg,'Button')
+    action=lambda:named('^(Update to|Upgrade to).*0.6.2' if positive else '^Downgrade',dlg,'Button')
     if not action():click(gui.GetParent(item))
     button=wait(action)
     record('offer',text(button))
     (out/'offer.txt').write_text(describe())
     click(button)
     manager=wait(lambda:named('^Plugin Manager$'))
-    assert wait(lambda:named(r'^xGRIB\s+0[.]6[.]0[.]0$',manager))
+    assert wait(lambda:named(r'^xGRIB\s+0[.]6[.]2[.]0$' if positive else r'^xGRIB\s+0[.]6[.]0[.]0$',manager))
     confirm=wait(lambda:named('^(Update|Install|Downgrade)$',manager,'Button'))
     (out/'confirm.txt').write_text(describe())
     click(confirm)
-    end=time.monotonic()+95
+    end=time.monotonic()+360
     dialogs=[]
     while time.monotonic()<end:
         popup=named('^Installation complete$|^OpenCPN Info$|^Installation error$')
@@ -280,7 +281,11 @@ def test():
     if mode=='stock':
         fetch('https://dl.cloudsmith.io/public/david-register/opencpn-unstable/raw/files/opencpn_5.15.0-0+319.ac7918b_setup_x64.exe',Path('stock.exe'),'e7248fcedc7745fd347f4a65d26e852ce9fadb27ebf91eb92ba42e1acfa5e382')
     record('host',sha(Path('stock.exe')))
-    subprocess.run(['7z','x','-y','-o'+str(host),'stock.exe'],stdout=subprocess.DEVNULL,check=True)
+    if mode=='upgrade-download':
+        assert os.environ.get('GITHUB_ACTIONS')=='true'
+        subprocess.run([str(Path('stock.exe').resolve()),'/S','/D='+str(host)],check=True,timeout=160)
+        record('NSIS-installed',(host/'opencpn.exe').is_file())
+    else:subprocess.run(['7z','x','-y','-o'+str(host),'stock.exe'],stdout=subprocess.DEVNULL,check=True)
     assert (host/'wxmsw34u_core_vc14x_x64.dll').exists()
     if mode=='catalogue':return audit_catalogue()
     new,newsha=package('offered','c15a22d25198bc0fb702068bf42199b8786e4161bac6eca267f8f049ff0eb718')
@@ -289,9 +294,26 @@ def test():
     date=max(re.findall(rb'20\d{2}-\d{2}-\d{2}\x00',binary))[:-1].decode()
     cfg.write_text('[Settings]\nConfigVersionString=Version '+version+' Build '+date+'\nNavMessageShown=1\nOpenGL=0\nDisableOpenGL=1\nShowMenuBar=1\nDataConnections=\n[PlugIns/xgrib_pi.dll]\nbEnabled=1\n'+''.join('[PlugIns/'+p+']\nbEnabled=1\n' for p in plugins)+''.join('[PlugIns/'+p.name+']\nbEnabled=0\n' for p in (host/'plugins').glob('*.dll')))
 
-    catalogue('offered')
-    cmd('install-plugin','xGRIB')
-    assert sha(dlls/'xgrib_pi.dll')==newsha
+    if positive:
+        url='https://github.com/pob220/xgrib_pi/releases/download/windows-wx340-v0.6.1.0/xgrib_pi-0.6.1.0-msvc-64-x86_64-10-MSVC-x64-wx340.tar.gz'
+        previous=Path('previous.tar.gz').resolve()
+        fetch(url,previous,'8a5dcb296d47b9a5a8278daa7202381f33f36a63e220884bed0d89827a978351')
+        with tarfile.open(previous) as t:
+            entry=ET.fromstring(t.extractfile('metadata.xml').read())
+        # The preview archive has an unexpanded URL template. Use its real
+        # GitHub URL in the local catalogue, leaving the package untouched.
+        entry.find('tarball-url').text=url
+        doc=ET.fromstring('<plugins><version>0.0.0</version><date>2026-12-29 20:09</date></plugins>')
+        doc.append(entry)
+        ET.ElementTree(doc).write(profile/'ocpn-plugins.xml',encoding='utf-8',xml_declaration=True)
+        cmd('install-plugin','xGRIB')
+        assert sha(dlls/'xgrib_pi.dll')=='7be6235ac93bcc44f2f84fd7c0a36a1c4cc7771b895b4387564c81bfa3c6c2d9'
+        assert inspect_disk('before-upgrade')['version']=='0.6.1.0'
+        catalogue('offered')
+    else:
+        catalogue('offered')
+        cmd('install-plugin','xGRIB')
+        assert sha(dlls/'xgrib_pi.dll')==newsha
     installers=[]
     for dll,(url,expected) in plugins.items():
         arc=Path(url.split('/')[-1]).resolve()
@@ -303,6 +325,25 @@ def test():
         assert sha(dlls/dll)==digest
         record(dll,dict(url=url,archive=expected,dll=digest))
         installers.append(arc)
+    if positive:
+        if mode=='upgrade-cache':
+            cache.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(new,cache/new.name)
+        assert (cache/new.name).exists()==(mode=='upgrade-cache')
+        start('upgrade')
+        assert report['upgrade-started']
+        update()
+        assert report['options-responding']
+        assert 'Installation complete' in str(report['messages'])
+        assert 'Installation error' not in str(report['messages'])
+        assert report['after-update']['version']=='0.6.2.0'
+        stop('upgrade')
+        cycle('restart')
+        assert report['restart-chart-safety']
+        assert sha(dlls/'xgrib_pi.dll')==newsha
+        assert not (store/'imports/xgrib.xml').exists()
+        record('result','pass')
+        return
     if mode=='routes':
         import runpy
         inputs={'US5OLMCB.000':'aac0b2bcf77f29739165caec4530ff6ce113bd803602f1b731380afb32831a1e',

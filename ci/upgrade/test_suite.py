@@ -40,7 +40,7 @@ def package(name,expected):
     with tarfile.open(arc) as t:
         dll,=[x for x in t if x.name.endswith('/xgrib_pi.dll')]
         checksum=hashlib.sha256(t.extractfile(dll).read()).hexdigest()
-        assert t.extractfile('metadata.xml').read()==(root/(name+'.xml')).read_bytes()
+        assert t.extractfile('metadata.xml').read().replace(b'\r\n',b'\n')==(root/(name+'.xml')).read_bytes().replace(b'\r\n',b'\n')
     record(name,dict(url=url,archive=expected,dll=checksum))
     return arc,checksum
 def catalogue(name):

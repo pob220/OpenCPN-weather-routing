@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [routes]
+        mode: [cached, download, routes]
     steps:
       - uses: actions/checkout@v4
         with:

@@ -52,6 +52,9 @@ jobs:
       - name: Build x64 test installer
         shell: cmd
         run: ci\windows-x64.bat
+      - name: Check NSIS exit codes
+        shell: pwsh
+        run: ./test/nsis/test_exit_status.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: test-host
@@ -110,3 +113,26 @@ jobs:
           name: evidence-${{ matrix.mode }}
           path: reports
           retention-days: 7
+
+  setup-status:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [cancel, blocked, blocked-uninstaller]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-host
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check real setup status
+        run: |
+          python -m pip install pywin32
+          python -u ci/upgrade/real_setup_status.py ${{ matrix.scenario }}
